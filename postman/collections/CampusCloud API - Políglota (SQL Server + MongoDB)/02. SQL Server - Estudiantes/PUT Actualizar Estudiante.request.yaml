@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/estudiantes/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nombre": "Estudiante Demo Postman Actualizado"
+    }
+order: 4000

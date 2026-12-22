@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102a43" />
+    <title>CampusCloud | Portal de servicios</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #102a43;
+        background: #edf5fb;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 48px; }
+      header {
+        min-height: 300px;
+        display: grid;
+        align-content: center;
+        gap: 18px;
+        padding: 48px;
+        border-radius: 24px;
+        color: #fff;
+        background: linear-gradient(125deg, #102a43 0%, #176b87 58%, #3baea0 100%);
+        box-shadow: 0 18px 36px rgba(16, 42, 67, .18);
+      }
+      .brand { margin: 0; color: #a8e6cf; font-size: .92rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { max-width: 680px; margin: 0; font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.045em; }
+      .intro { max-width: 620px; margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.6; color: #e1f2fb; }
+      .content { display: grid; grid-template-columns: 1.25fr .75fr; gap: 24px; margin-top: 24px; }
+      section { padding: 28px; border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(16, 42, 67, .08); }
+      h2 { margin: 0 0 12px; font-size: 1.35rem; }
+      p { line-height: 1.6; }
+      .services { display: grid; gap: 12px; padding: 0; margin: 20px 0 0; list-style: none; }
+      .services li { padding: 14px 16px; border-left: 4px solid #3baea0; border-radius: 8px; background: #f2f8fa; font-weight: 650; }
+      .status { display: flex; align-items: center; gap: 10px; margin: 18px 0; padding: 14px; border-radius: 10px; background: #f2f8fa; }
+      .dot { width: 11px; height: 11px; flex: 0 0 auto; border-radius: 50%; background: #d97706; }
+      .dot.ok { background: #16803c; }
+      .dot.error { background: #b42318; }
+      code { padding: .15em .4em; border-radius: 4px; color: #075985; background: #e0f2fe; }
+      footer { margin-top: 24px; color: #486581; font-size: .9rem; text-align: center; }
+      @media (max-width: 720px) {
+        main { padding: 16px; }
+        header { min-height: 0; padding: 34px 26px; border-radius: 16px; }
+        .content { grid-template-columns: 1fr; }
+        section { padding: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="brand">CampusCloud</p>
+        <h1>Servicios universitarios, conectados.</h1>
+        <p class="intro">Portal de acceso a los servicios académicos y administrativos de CampusCloud.</p>
+      </header>
+
+      <div class="content">
+        <section>
+          <h2>Plataforma de servicios</h2>
+          <p>La API y esta página se publican bajo un mismo dominio. Las rutas de datos se consumen mediante el proxy inverso, sin exponer el puerto interno de la aplicación.</p>
+          <ul class="services">
+            <li>Estudiantes</li>
+            <li>Servicios institucionales</li>
+            <li>Solicitudes académicas</li>
+            <li>Catálogo extendido</li>
+          </ul>
+        </section>
+
+        <section aria-live="polite">
+          <h2>Estado de la plataforma</h2>
+          <div class="status">
+            <span id="status-dot" class="dot"></span>
+            <span id="status-text">Verificando servicios…</span>
+          </div>
+          <p id="status-detail">Consultando <code>/api/salud</code>.</p>
+        </section>
+      </div>
+
+      <footer>CampusCloud · Portal local de servicios</footer>
+    </main>
+
+    <script>
+      const dot = document.querySelector('#status-dot')
+      const text = document.querySelector('#status-text')
+      const detail = document.querySelector('#status-detail')
+
+      fetch('/api/salud')
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          return response.json()
+        })
+        .then((data) => {
+          dot.classList.add('ok')
+          text.textContent = 'API disponible'
+          detail.textContent = data.mensaje || 'La conexión con los servicios se realizó correctamente.'
+        })
+        .catch(() => {
+          dot.classList.add('error')
+          text.textContent = 'API no disponible'
+          detail.textContent = 'El portal está activo, pero la API todavía no responde. Revisa el estado de los contenedores.'
+        })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "estado": "Aprobada"
+    }
+order: 4000

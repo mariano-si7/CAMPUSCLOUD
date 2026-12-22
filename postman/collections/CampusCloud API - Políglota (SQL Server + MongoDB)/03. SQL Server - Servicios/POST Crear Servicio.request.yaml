@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/servicios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nombre": "Servicio de Tutoría Especializada",
+      "descripcion": "Acompañamiento individual académico"
+    }
+order: 3000

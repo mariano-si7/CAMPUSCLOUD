@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "id_estudiante": 1,
+      "id_servicio": 2,
+      "estado": "Pendiente"
+    }
+order: 3000

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/estudiantes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "matricula": "2026850",
+      "nombre": "Estudiante Demo Postman",
+      "correo": "postman.demo@campuscloud.edu"
+    }
+order: 3000

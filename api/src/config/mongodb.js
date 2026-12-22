@@ -22,14 +22,19 @@ const connectMongo = async () => {
 
 const getDb = () => {
   if (!database) {
-    throw new Error('MongoDB todavía no está conectado')
+    const error = new Error('MongoDB todavía no está conectado')
+    error.statusCode = 503
+    throw error
   }
 
   return database
 }
 
+const isMongoConnected = () => Boolean(database)
+
 const closeMongo = async () => {
+  database = null
   await client.close()
 }
 
-module.exports = { client, connectMongo, getDb, closeMongo }
+module.exports = { client, connectMongo, getDb, isMongoConnected, closeMongo }

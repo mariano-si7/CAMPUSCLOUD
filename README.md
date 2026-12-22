@@ -1,126 +1,110 @@
-# CampusCloud: Nube Académica Local
+# CampusCloud — Polyglot Persistence Platform
 
-Proyecto integrador de la asignatura **Bases de Datos en la Nube**  
-**Universidad Tecnológica de Tula-Tepeji (UTTT)**  
-**Alumno:** Mariano Calzadilla Alvarez (Matrícula: 24300700)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?logo=node.js&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL_Server-ACID_Core-CC2927?logo=microsoftsqlserver&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Document_Catalog-47A248?logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![CI](https://github.com/mariano-si7/CAMPUSCLOUD/actions/workflows/ci.yml/badge.svg)
 
----
-
-## 1. Visión General del Proyecto
-
-**CampusCloud** es una arquitectura de datos progresiva orientada al sector educativo superior, diseñada para ilustrar el paradigma de **Persistencia Políglota** (*Polyglot Persistence*):
-- **Unidad I (Relacional):** Núcleo transaccional ACID implementado en **Microsoft SQL Server 2022** (con réplica en PostgreSQL), gestionando las tablas centrales `Estudiantes`, `Servicios` y `Solicitudes`.
-- **Unidad II (NoSQL - Evaluación 2 / 55 %):** Extensión modular con tres tecnologías NoSQL complementarias que defienden y enriquecen la plataforma sin sustituir la base relacional:
-  1. **MongoDB 8.0 (Sector Documental):** Catálogo dinámico con especificaciones flexibles, subdocumentos y arrays.
-  2. **Neo4j 5 (Red de Grafos):** Red de conexiones, comunidades, alianzas de estudio y recomendaciones colaborativas.
-  3. **Apache Cassandra 4.1 (Sector Columnas Anchas):** Bitácora masiva de telemetría de eventos y auditoría de accesos.
+**CampusCloud** es una plataforma backend contenerizada que implementa el paradigma de **Persistencia Políglota (*Polyglot Persistence*)**: una misma API REST en **Node.js / Express 5** orquesta múltiples motores de bases de datos, eligiendo el motor óptimo para cada tipo de carga de trabajo académica.
 
 ---
 
-## 2. Estructura del Repositorio
+## Arquitectura del Sistema
 
-Alineado rigurosamente con la *Guía de organización del repositorio CampusCloud* (UTTT):
-
+```mermaid
+flowchart LR
+    Web["Portal Web + Reverse Proxy\n(Nginx :80)"] --> API["CampusCloud API\n(Node.js + Express 5 :3001)"]
+    API -->|Transacciones ACID\nEstudiantes, Servicios, Solicitudes| SQL[("Microsoft SQL Server\n(:1433)")]
+    API -->|Catálogo Flexible\nEsquema Documental| MONGO[("MongoDB\n(:27017)")]
+    SQL -.->|Respaldo / Comparativa Relacional| PG[("PostgreSQL 16\n+ pgAdmin")]
+    API -.->|Modelos NoSQL Complementarios| LABS["Cassandra (Eventos)\nNeo4j (Grafos)"]
 ```
+
+### Decisiones de Persistencia Políglota
+
+| Motor | Caso de uso en CampusCloud | Por qué se eligió |
+| :--- | :--- | :--- |
+| **Microsoft SQL Server** | `Estudiantes`, `Servicios`, `Solicitudes` | Integridad referencial estricta (`FK`), transacciones ACID, `JOIN`s consistentes y control granular de permisos por roles (`sql/05_usuarios_roles.sql`, `sql/06_usuario_api_sql.sql`). |
+| **MongoDB** | `catalogo_servicios` | Esquema flexible para requisitos variables, metadatos y etiquetas por trámite universitario sin migraciones rígidas. |
+| **PostgreSQL 16** | Réplica relacional y administración vía pgAdmin | Comparativa relacional open-source dentro de la misma red contenerizada. |
+| **Cassandra / Neo4j** | Scripts de eventos de alta escritura y relaciones en grafo (`cassandra/`, `neo4j/`) | Modelado columnar para telemetría/eventos y consultas de grafos para afinidad y dependencias académicas. |
+
+---
+
+## Endpoints de la API Políglota
+
+| Método | Ruta | Motor | Descripción |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | — | Estado general de la API |
+| `GET` | `/api/salud` | SQL Server + MongoDB | Healthcheck simultáneo de ambos motores |
+| `GET / POST` | `/api/estudiantes` | SQL Server | Listar y crear estudiantes con validación y mapeo de errores SQL (`2627`, `2601`, `547` → HTTP `409`) |
+| `GET / PUT / DELETE` | `/api/estudiantes/:id` | SQL Server | Consulta, actualización parcial y eliminación por ID |
+| `GET / POST / PUT / DELETE` | `/api/servicios` | SQL Server | Gestión del catálogo relacional de servicios |
+| `GET / POST / PUT / DELETE` | `/api/solicitudes` | SQL Server | Solicitudes transaccionales con `JOIN` y filtros por `estado`, `id_estudiante`, `id_servicio` |
+| `GET / POST / PUT / DELETE` | `/api/catalogo-servicios` | MongoDB | Catálogo documental extendido con atributos dinámicos |
+
+> Incluye colección lista para importar en Postman: [`CampusCloud_API.postman_collection.json`](./CampusCloud_API.postman_collection.json).
+
+---
+
+## Estructura del Repositorio
+
+```text
 CampusCloud/
-├── docker/
-│   ├── compose.yaml                     # Compose integrado (SQL Server, Postgres, Mongo, Neo4j, Cassandra)
-│   └── .env.example                     # Plantilla de variables de entorno sin secretos
-├── docs/
-│   ├── arquitectura-campuscloud.md      # Arquitectura políglota y justificación técnica
-│   ├── instalacion.md                   # Guía de despliegue modular paso a paso
-│   ├── pruebas.md                       # Matriz de pruebas y validación de persistencia
-│   ├── comparacion-cloud-local.md       # Comparativa Local vs AWS, Azure y GCP
-│   └── reporte/                         # Entregables técnicos de la Unidad I
-├── evidencias/
-│   └── unidad-ii/                       # Capturas organizadas por tecnología
-│       ├── mongodb/
-│       ├── neo4j/
-│       ├── cassandra/
-│       └── generales/
-├── mongodb/                             # Scripts ejecutables MongoDB (.js)
-│   ├── 01-crear-coleccion.js
-│   ├── 02-insertar-documentos.js
-│   ├── 03-consultas-filtros.js
-│   ├── 04-actualizar.js
-│   ├── 05-eliminar.js
-│   └── 06-agregacion.js
-├── neo4j/                               # Scripts Cypher (.cypher)
-│   ├── 01-crear-nodos-relaciones.cypher
-│   ├── 02-consultas.cypher
-│   └── 03-actualizacion.cypher
-├── cassandra/                           # Scripts CQL (.cql)
-│   ├── 01-crear-keyspace-tabla.cql
-│   ├── 02-insertar-eventos.cql
-│   ├── 03-consultas.cql
-│   ├── 04-actualizar.cql
-│   └── 05-eliminar.cql
-├── reportes/
-│   └── unidad-ii/                       # Reporte Técnico Oficial (Word y PDF)
-│       ├── generate_report_u2.py
-│       ├── Calzadilla_Mariano_ReportePracticas_NoSQL.docx
-│       └── Calzadilla_Mariano_ReportePracticas_NoSQL.pdf
-├── scripts/
-│   └── package_submission.py            # Generador del ZIP para Classroom
-├── .gitignore                           # Exclusión de archivos sensibles y temporales
-├── notasgenerales.md                    # Comandos de apoyo y atajos rápidos
-└── README.md
+├── api/                     # Backend Node.js + Express 5 (SQL Server + MongoDB)
+│   ├── src/
+│   │   ├── config/          # Conexiones y variables de entorno (sqlserver.js, mongodb.js)
+│   │   ├── controllers/     # Lógica de negocio por dominio
+│   │   ├── routes/          # Definición de endpoints REST
+│   │   └── utils/           # Helpers SQL (soporte IDENTITY/manual + mapeo de errores)
+│   ├── tests/               # Pruebas automatizadas (node --test)
+│   └── Dockerfile
+├── compose/                 # Orquestación Docker Compose + Nginx reverse proxy
+├── sql/                     # DDL, datos semilla y usuarios con privilegio mínimo (SQL Server)
+├── mongodb/                 # Scripts de colecciones, CRUD y pipelines de agregación
+├── cassandra/               # Keyspace y consultas CQL
+├── neo4j/                   # Nodos, relaciones y consultas Cypher
+└── .github/workflows/ci.yml # Integración continua (API tests + Compose validation)
 ```
 
 ---
 
-## 3. Despliegue Rápido con Docker Compose
+## Arranque Rápido
 
-1. **Configurar variables:**
-   ```powershell
-   Copy-Item docker\.env.example docker\.env
-   ```
+### 1. Configurar variables de entorno
+```bash
+cp compose/.env.example compose/.env
+# Edita las contraseñas en compose/.env antes de levantar los servicios
+```
 
-2. **Levantar servicios de forma modular:**
-   ```powershell
-   # Levantar MongoDB:
-   docker compose -f docker/compose.yaml up -d mongodb
+### 2. Crear red y volúmenes externos (primera vez) y levantar contenedores
+```bash
+docker network create campuscloud-db-net
+docker volume create campuscloud-postgres-data
+docker volume create campuscloud-pgadmin-data
+docker volume create campuscloud-sqlserver-data
+docker volume create campuscloud-mongo-data
 
-   # Levantar Neo4j:
-   docker compose -f docker/compose.yaml up -d neo4j
+docker compose --env-file compose/.env -f compose/docker-compose.yml up -d --build
+```
 
-   # Levantar Apache Cassandra:
-   docker compose -f docker/compose.yaml up -d cassandra
-   ```
-
-3. **Verificar estado:**
-   ```powershell
-   docker compose -f docker/compose.yaml ps
-   ```
+### 3. Ejecutar pruebas automatizadas de la API
+```bash
+cd api
+npm ci
+npm test
+```
 
 ---
 
-## 4. Ejecución de Prácticas
+## Seguridad Aplicada
+- Secretos desacoplados mediante archivos `.env` excluidos en `.gitignore` (solo `.env.example` con valores de ejemplo en el repositorio).
+- Usuarios de aplicación con privilegios mínimos dedicados para SQL Server (`sql/06_usuario_api_sql.sql`) y MongoDB.
+- Consultas parametrizadas (`request.input(...)`) para mitigar inyección SQL y validación estricta de enteros positivos (`parsePositiveInt`).
 
-### Práctica 1: MongoDB
-```powershell
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/01-crear-coleccion.js
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/02-insertar-documentos.js
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/03-consultas-filtros.js
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/04-actualizar.js
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/05-eliminar.js
-docker exec -i campuscloud-mongo mongosh -u admin -p CampusCloudMongo2026! --authenticationDatabase admin CampusCloud < mongodb/06-agregacion.js
-```
+---
 
-### Práctica 2: Neo4j
-- Acceso Web: [http://localhost:7474](http://localhost:7474) (Usuario: `neo4j` | Clave: `CampusCloudNeo4j2026!`)
-- Vía CLI:
-```powershell
-docker exec -i campuscloud-neo4j cypher-shell -u neo4j -p CampusCloudNeo4j2026! < neo4j/01-crear-nodos-relaciones.cypher
-docker exec -i campuscloud-neo4j cypher-shell -u neo4j -p CampusCloudNeo4j2026! < neo4j/02-consultas.cypher
-docker exec -i campuscloud-neo4j cypher-shell -u neo4j -p CampusCloudNeo4j2026! < neo4j/03-actualizacion.cypher
-```
+## Equipo
 
-### Práctica 3: Apache Cassandra
-```powershell
-docker exec -i campuscloud-cassandra cqlsh < cassandra/01-crear-keyspace-tabla.cql
-docker exec -i campuscloud-cassandra cqlsh < cassandra/02-insertar-eventos.cql
-docker exec -i campuscloud-cassandra cqlsh < cassandra/03-consultas.cql
-docker exec -i campuscloud-cassandra cqlsh < cassandra/04-actualizar.cql
-docker exec -i campuscloud-cassandra cqlsh < cassandra/05-eliminar.cql
-```
+Proyecto académico desarrollado en equipo por **Mariano Calzadilla Alvarez** y **Raúl Cruz Morales** (UTTT).

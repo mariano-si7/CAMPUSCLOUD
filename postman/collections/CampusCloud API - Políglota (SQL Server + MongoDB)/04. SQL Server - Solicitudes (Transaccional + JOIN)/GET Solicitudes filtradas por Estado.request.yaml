@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes?estado=Pendiente"
+method: GET
+queryParams:
+  estado: Pendiente
+order: 2000

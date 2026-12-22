@@ -1,0 +1,11 @@
+# Use this workspace to collaborate
+workspace:
+  id: 2b967a1c-d4a0-4988-8b28-a2063db8af63
+
+localResources:
+  collections:
+    - ../CampusCloud_API.postman_collection.json
+
+cloudResources:
+  collections:
+    ../postman/collections/CampusCloud API - Políglota (SQL Server + MongoDB): 0110027c-f42a-4dcc-9790-6fcc8ac95c5c

@@ -1,0 +1,4 @@
+$kind: collection
+description: Colección completa para pruebas y demostración de CampusCloud API.
+variables:
+  baseUrl: http://localhost:3001

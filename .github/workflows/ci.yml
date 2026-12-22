@@ -1,0 +1,47 @@
+name: CampusCloud CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  api-tests:
+    name: Node.js API Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    env:
+      PORT: 3001
+      MONGO_HOST: localhost
+      MONGO_PORT: 27017
+      MONGO_USER: campuscloud_api
+      MONGO_PASSWORD: ci_placeholder_mongo
+      MONGO_DATABASE: campuscloud_nosql
+      MONGO_AUTH_SOURCE: campuscloud_nosql
+      SQL_HOST: localhost
+      SQL_PORT: 1434
+      SQL_USER: campuscloud_api_sql
+      SQL_PASSWORD: ci_placeholder_sql
+      SQL_DATABASE: CampusCloud
+      SQL_ENCRYPT: 'false'
+      SQL_TRUST_SERVER_CERTIFICATE: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  validate-compose:
+    name: Validate Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose/docker-compose.yml syntax
+        run: docker compose --env-file compose/.env.example -f compose/docker-compose.yml config --quiet

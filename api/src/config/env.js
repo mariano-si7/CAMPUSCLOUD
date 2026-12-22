@@ -13,27 +13,42 @@ const required = (name) => {
   return value
 }
 
-const port = Number(process.env.PORT || 3001)
+const parsePort = (value, name) => {
+  const parsed = Number(value)
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT debe ser un puerto válido')
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+    throw new Error(`${name} debe ser un puerto válido`)
+  }
+
+  return parsed
 }
 
-const mongoPort = Number(required('MONGO_PORT'))
+const parseBoolean = (value, defaultValue) => {
+  if (value === undefined || value === '') {
+    return defaultValue
+  }
 
-if (!Number.isInteger(mongoPort) || mongoPort < 1 || mongoPort > 65535) {
-  throw new Error('MONGO_PORT debe ser un puerto válido')
+  return String(value).toLowerCase() === 'true'
 }
 
 const env = {
-  port,
+  port: parsePort(process.env.PORT || 3001, 'PORT'),
   mongo: {
     host: required('MONGO_HOST'),
-    port: mongoPort,
+    port: parsePort(required('MONGO_PORT'), 'MONGO_PORT'),
     user: required('MONGO_USER'),
     password: required('MONGO_PASSWORD'),
     database: required('MONGO_DATABASE'),
     authSource: required('MONGO_AUTH_SOURCE')
+  },
+  sql: {
+    host: required('SQL_HOST'),
+    port: parsePort(required('SQL_PORT'), 'SQL_PORT'),
+    user: required('SQL_USER'),
+    password: required('SQL_PASSWORD'),
+    database: required('SQL_DATABASE'),
+    encrypt: parseBoolean(process.env.SQL_ENCRYPT, false),
+    trustServerCertificate: parseBoolean(process.env.SQL_TRUST_SERVER_CERTIFICATE, true)
   }
 }
 

@@ -1,0 +1,271 @@
+{
+  "info": {
+    "_postman_id": "b9a5f2e8-4b72-4d56-b092-campuscloudapi",
+    "name": "CampusCloud API - Políglota (SQL Server + MongoDB)",
+    "description": "Colección completa para pruebas y demostración de CampusCloud API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Salud y Arquitectura Políglota",
+      "item": [
+        {
+          "name": "GET Salud (SQL Server + MongoDB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/salud",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "salud"]
+            },
+            "description": "Comprueba que la API está conectada a la vez a SQL Server y MongoDB."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. SQL Server - Estudiantes",
+      "item": [
+        {
+          "name": "GET Todos los Estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            }
+          }
+        },
+        {
+          "name": "GET Estudiante por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Estudiante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"2026850\",\n  \"nombre\": \"Estudiante Demo Postman\",\n  \"correo\": \"postman.demo@campuscloud.edu\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar Estudiante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Estudiante Demo Postman Actualizado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. SQL Server - Servicios",
+      "item": [
+        {
+          "name": "GET Todos los Servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "servicios"]
+            }
+          }
+        },
+        {
+          "name": "GET Servicio por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicios/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "servicios", "2"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Servicio de Tutoría Especializada\",\n  \"descripcion\": \"Acompañamiento individual académico\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/servicios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "servicios"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. SQL Server - Solicitudes (Transaccional + JOIN)",
+      "item": [
+        {
+          "name": "GET Todas las Solicitudes (con JOIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "solicitudes"]
+            }
+          }
+        },
+        {
+          "name": "GET Solicitudes filtradas por Estado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes?estado=Pendiente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "solicitudes"],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "Pendiente"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Solicitud (Valida Estudiante + Servicio)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_estudiante\": 1,\n  \"id_servicio\": 2,\n  \"estado\": \"Pendiente\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "solicitudes"]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar Estado de Solicitud",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Aprobada\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "solicitudes", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. MongoDB - Catálogo Extendido (Flexible)",
+      "item": [
+        {
+          "name": "GET Catálogo Servicios (MongoDB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalogo-servicios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalogo-servicios"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Servicio en Catálogo (Documental)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"SRV-POSTMAN-01\",\n  \"nombre\": \"Constancia de Estudios Digital\",\n  \"categoria\": \"Academico\",\n  \"activo\": true,\n  \"modalidades\": [\"En Línea\", \"Ventanilla\"],\n  \"caracteristicas\": {\n    \"costo\": 150,\n    \"formato\": \"PDF con QR\",\n    \"tiempoEntregaHoras\": 24\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/catalogo-servicios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalogo-servicios"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
